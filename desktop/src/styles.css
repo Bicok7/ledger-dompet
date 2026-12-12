@@ -1,0 +1,1476 @@
+/*
+ * Token warna dan bentuk. Tema terang dan gelap ditulis berpasangan dengan light-dark();
+ * tema yang dipakai ditentukan oleh color-scheme: ikut sistem, atau dipaksa lewat data-theme.
+ *
+ * Sudut:
+ *   - kotak kerja (panel, tabel, pesan) tajam;
+ *   - kotak ringkasan (kartu angka, grafik, saldo, dialog) membulat penuh: --r-card;
+ *   - kontrol (tombol, input, pilihan) dan tag membulat di kiri atas dan kanan bawah saja: --r-ctl, --r-tag;
+ *   - popover dan tooltip: --r-pop.
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#ffffff, #000000);
+  --surface: light-dark(#ffffff, #000000);
+  --surface-2: light-dark(#f2f2f2, #1a1a1a);
+  --border: light-dark(#e0e0e0, #2e2e2e);
+  --field-border: light-dark(#8c8c8c, #6b6b6b);
+  --text: light-dark(#111111, #ffffff);
+  --text-2: light-dark(#555555, #a3a3a3);
+  --primary: light-dark(#111111, #ffffff);
+  --primary-hover: light-dark(#333333, #dddddd);
+  --on-primary: light-dark(#ffffff, #000000);
+  --sidebar-bg: light-dark(#ffffff, #000000);
+
+  --success: light-dark(#1e8e3e, #5bb974);
+  --success-ink: light-dark(#137333, #5bb974);
+  --error: light-dark(#d93025, #ee675c);
+  --error-ink: light-dark(#c5221f, #ee675c);
+  --error-hover: light-dark(#b3261e, #f28b82);
+  --on-error: light-dark(#ffffff, #000000);
+  --warning: light-dark(#e37400, #f29900);
+  --warning-ink: light-dark(#a35200, #f29900);
+  /* Isi penuh untuk tag status. Teksnya putih di kedua tema. */
+  --success-solid: #137333;
+  --warning-solid: #a35200;
+  --error-solid: #c5221f;
+
+  /* Kartu saldo dan sisi kiri layar masuk: hitam solid di tema terang, permukaan bertepi di tema gelap. */
+  --hero-bg: light-dark(#111111, #000000);
+  --hero-border: light-dark(transparent, var(--border));
+  --hero-text: #ffffff;
+  --hero-muted: light-dark(#b3b3b3, #a3a3a3);
+  --hero-btn: #ffffff;
+  --hero-btn-hover: light-dark(#e6e6e6, #dddddd);
+  --hero-btn-text: light-dark(#111111, #000000);
+
+  --shadow-overlay:
+    0 12px 32px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.55)),
+    0 0 0 1px light-dark(transparent, rgb(255 255 255 / 0.06));
+  --backdrop: light-dark(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.6));
+
+  --r-ctl: 10px 0;
+  --r-tag: 6px 0;
+  --r-card: 16px;
+  --r-pop: 10px;
+  --tap: 44px;
+  --field-h: 48px;
+  --font:
+    'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  /* Spasi bawaan Plus Jakarta Sans rapat; tanpa ini "Rp 89.000" terbaca menempel. */
+  word-spacing: 0.06em;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--text);
+}
+
+h1 {
+  font-size: 2.125rem;
+  line-height: 1.15;
+  font-weight: 750;
+  letter-spacing: -0.022em;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--primary-hover);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible,
+[data-focus-visible] {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+}
+
+.muted {
+  color: var(--text-2);
+}
+
+.money,
+.num,
+.hero-amount,
+.amount-big,
+.stat dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.in {
+  color: var(--success-ink);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 40;
+  padding: 12px 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--primary);
+  border-radius: var(--r-ctl);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+svg.lucide {
+  flex-shrink: 0;
+}
+
+/* ---------- Kerangka aplikasi ---------- */
+
+/*
+ * Yang menggulir adalah halaman itu sendiri, bukan kotak isi. Sidebar menempel di kiri.
+ * Dengan begitu area yang menggulir selalu bisa digulir dengan keyboard tanpa tabindex tambahan.
+ */
+.app {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100%;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: 100vh;
+  padding: 0 12px 16px;
+  overflow-y: auto;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  margin: 0 -12px;
+  padding: 0 20px;
+  border-top: 3px solid var(--primary);
+  border-bottom: 1px solid var(--border);
+  font-weight: 750;
+  font-size: 1.0625rem;
+  letter-spacing: -0.015em;
+}
+
+.brand-mark {
+  color: var(--primary);
+}
+
+.nav-group h2 {
+  margin: 0 0 6px;
+  padding: 0 12px;
+  color: var(--text-2);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.nav-group ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-group a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border-radius: var(--r-ctl);
+  color: var(--text-2);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.nav-group a:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.nav-group a[aria-current='page'] {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 650;
+}
+
+.sidebar-foot {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding: 16px 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.who {
+  display: grid;
+  min-width: 0;
+}
+
+.who strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who span {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.sidebar-actions .btn {
+  flex: 1;
+}
+
+.content {
+  min-width: 0;
+}
+
+.content:focus {
+  outline: none;
+}
+
+.page {
+  max-width: 1080px;
+  padding: 36px 40px 56px;
+}
+
+.page-narrow {
+  max-width: 760px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-head > div {
+  display: grid;
+  gap: 8px;
+}
+
+.page-head p {
+  color: var(--text-2);
+  font-size: 1.0625rem;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  margin-bottom: 4px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 24px;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: -24px -24px 20px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-head > div {
+  display: grid;
+  flex: 1 1 280px;
+  gap: 2px;
+}
+
+.card-head p {
+  color: var(--text-2);
+}
+
+.card:has(> .amount-big) {
+  border-radius: var(--r-card);
+}
+
+/* ---------- Kartu saldo dan angka kunci ---------- */
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--hero-border);
+  background: var(--hero-bg);
+  color: var(--hero-text);
+}
+
+.hero-label {
+  color: var(--hero-muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.hero-amount {
+  margin-top: 4px;
+  color: var(--hero-text);
+  font-size: 2.75rem;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.hero-note {
+  margin-top: 8px;
+  color: var(--hero-muted);
+  font-size: 0.9375rem;
+}
+
+.hero .btn-row .btn {
+  background: var(--hero-btn);
+  color: var(--hero-btn-text);
+}
+
+.hero .btn-row .btn:hover {
+  background: var(--hero-btn-hover);
+  color: var(--hero-btn-text);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+}
+
+.stat {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 20px 24px;
+  /* Garis kiri dan atas digeser 1px keluar, supaya baris yang terlipat tetap punya pemisah
+     tanpa garis ganda di tepi kartu. */
+  margin: -1px 0 0 -1px;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+.stat dt {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+
+.stat dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+/* ---------- Daftar transaksi ---------- */
+
+.tx-list {
+  margin: -20px -24px -24px;
+  padding: 0;
+  list-style: none;
+}
+
+.tx-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.tx {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 24px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+a.tx:hover {
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+a.tx:focus-visible {
+  outline-offset: -3px;
+}
+
+.tx-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-tag);
+  color: var(--text-2);
+}
+
+.tx-icon.in {
+  border-color: var(--success);
+  color: var(--success-ink);
+}
+
+.tx-main {
+  display: grid;
+  min-width: 0;
+}
+
+.tx-main strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tx-main span {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tx-amount {
+  display: grid;
+  justify-items: end;
+}
+
+.tx-amount > span {
+  font-weight: 650;
+}
+
+.tx-amount small {
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+.list-more {
+  justify-content: center;
+  margin: 24px -24px -24px;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.tx-list + .list-more {
+  margin-top: 24px;
+}
+
+/* ---------- Form ---------- */
+
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field > label,
+.field .label,
+.field .react-aria-Label {
+  font-weight: 600;
+}
+
+.hint,
+.field [slot='description'] {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+.error-text,
+.field [slot='errorMessage'] {
+  color: var(--error-ink);
+  font-weight: 600;
+}
+
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='url'],
+input[type='search'],
+textarea,
+select {
+  width: 100%;
+  min-height: var(--field-h);
+  padding: 10px 14px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+input:hover,
+select:hover {
+  border-color: var(--text-2);
+}
+
+input[aria-invalid='true'] {
+  border: 2px solid var(--error);
+}
+
+.input-prefix {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.input-prefix:hover {
+  border-color: var(--text-2);
+}
+
+.input-prefix:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 0;
+  border-color: var(--primary);
+}
+
+.input-prefix:has(input[aria-invalid='true']) {
+  border: 2px solid var(--error);
+}
+
+.input-prefix span {
+  display: grid;
+  place-items: center;
+  padding: 0 14px;
+  border-right: 1px solid var(--border);
+  color: var(--text-2);
+  font-weight: 650;
+}
+
+.input-prefix input,
+.input-prefix input[aria-invalid='true'] {
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.form-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.form-inline .field {
+  min-width: 260px;
+}
+
+.form-inline > .btn {
+  margin-top: 32px;
+}
+
+/* Segmented control. SelectionIndicator React Aria menganimasikan translate saat pilihan pindah. */
+.segmented {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  min-height: var(--tap);
+  padding: 3px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+}
+
+.segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-tag);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+.segment:hover {
+  color: var(--text);
+}
+
+.segment[data-selected] {
+  color: var(--on-primary);
+}
+
+.segment-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-tag);
+  background: var(--primary);
+  transition:
+    translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 220ms;
+}
+
+.date-group {
+  display: flex;
+  align-items: center;
+  min-height: var(--field-h);
+  padding-left: 14px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+}
+
+.date-group:hover {
+  border-color: var(--text-2);
+}
+
+.date-group[data-focus-within] {
+  outline: 3px solid var(--primary);
+  border-color: var(--primary);
+}
+
+.date-group[data-invalid] {
+  border: 2px solid var(--error);
+}
+
+.date-input {
+  display: flex;
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-segment {
+  padding: 0 2px;
+  border-radius: var(--r-tag);
+  outline: none;
+}
+
+.date-segment[data-placeholder],
+.date-segment[data-type='literal'] {
+  color: var(--text-2);
+}
+
+.date-segment[data-focused] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.date-button {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: var(--tap);
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.calendar {
+  padding: 16px;
+}
+
+.calendar header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.calendar header h2 {
+  font-size: 1rem;
+}
+
+.calendar header button {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.calendar table {
+  border-collapse: collapse;
+}
+
+.calendar th {
+  padding: 4px 0 8px;
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.calendar td {
+  padding: 1px;
+}
+
+.calendar-cell {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-tag);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+}
+
+.calendar-cell[data-outside-month] {
+  display: none;
+}
+
+.calendar-cell[data-hovered] {
+  background: var(--surface-2);
+}
+
+.calendar-cell[data-selected] {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 650;
+}
+
+.calendar-cell[data-disabled] {
+  color: var(--text-2);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.calendar-cell[data-focus-visible] {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+/* ---------- Tombol ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--field-h);
+  min-width: var(--tap);
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--r-ctl);
+  background: var(--primary);
+  color: var(--on-primary);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover,
+.btn[data-hovered] {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+  text-decoration: none;
+}
+
+.btn:disabled,
+.btn[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-secondary,
+.btn-quiet {
+  background: var(--surface);
+  border-color: var(--field-border);
+  color: var(--text);
+}
+
+.btn-secondary:hover,
+.btn-quiet:hover,
+.btn-secondary[data-hovered],
+.btn-quiet[data-hovered] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.btn-danger {
+  background: var(--error);
+  color: var(--on-error);
+}
+
+.btn-danger:hover,
+.btn-danger[data-hovered] {
+  background: var(--error-hover);
+  color: var(--on-error);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: var(--field-h);
+  height: var(--field-h);
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+}
+
+.tooltip {
+  z-index: 50;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: var(--r-pop);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.875rem;
+  font-weight: 550;
+  box-shadow: var(--shadow-overlay);
+}
+
+/* ---------- Pesan ---------- */
+
+/* Latar polos, garis tepi penuh warna nadanya; judul dan ikon memakai versi warna yang kontras. */
+.alert {
+  display: flex;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--tone);
+  border-radius: 0;
+  color: var(--text);
+}
+
+.alert-icon {
+  display: flex;
+  margin-top: 1px;
+  color: var(--tone-ink);
+}
+
+.alert strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--tone-ink);
+  font-weight: 700;
+}
+
+.alert .btn-row {
+  margin-top: 12px;
+}
+
+.alert-info {
+  --tone: var(--primary);
+  --tone-ink: var(--primary);
+}
+
+.alert-success {
+  --tone: var(--success);
+  --tone-ink: var(--success-ink);
+}
+
+.alert-warning {
+  --tone: var(--warning);
+  --tone-ink: var(--warning-ink);
+}
+
+.alert-error {
+  --tone: var(--error);
+  --tone-ink: var(--error-ink);
+}
+
+/* Badge hanya punya dua gaya: isi penuh untuk status yang perlu dilihat, polos bergaris untuk sisanya. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-tag);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.badge-success {
+  border-color: var(--success-solid);
+  background: var(--success-solid);
+  color: #ffffff;
+}
+
+.badge-warning {
+  border-color: var(--warning-solid);
+  background: var(--warning-solid);
+  color: #ffffff;
+}
+
+.badge-error {
+  border-color: var(--error-solid);
+  background: var(--error-solid);
+  color: #ffffff;
+}
+
+.badge-neutral {
+  color: var(--text);
+}
+
+.empty {
+  padding: 24px 0;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.loading {
+  padding: 48px 0;
+  color: var(--text-2);
+  text-align: center;
+}
+
+/* ---------- Tabel ---------- */
+
+/* Tabel di dalam panel menempel ke tepi panel; garis tepi panel sudah jadi bingkainya. */
+.card > .table-wrap {
+  margin: -20px -24px -24px;
+}
+
+.card > .table-wrap:not(:first-child):not(.card-head + .table-wrap) {
+  margin-top: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 24px;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 24px;
+}
+
+thead th {
+  border-bottom: 1px solid var(--field-border);
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background: var(--surface-2);
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+tfoot th,
+tfoot td {
+  border-top: 2px solid var(--text);
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+td.num,
+th.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------- Detail ---------- */
+
+.amount-big {
+  margin-bottom: 20px;
+  font-size: 2.5rem;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0;
+}
+
+.facts dt,
+.facts dd {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.facts dt {
+  padding-right: 32px;
+  color: var(--text-2);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.secret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.secret code {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--field-border);
+  border-radius: var(--r-tag);
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* ---------- Dialog ---------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--backdrop);
+}
+
+.modal-overlay[data-entering] {
+  animation: fade-in 150ms ease-out;
+}
+
+.modal {
+  width: min(460px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-overlay);
+}
+
+.modal[data-entering] {
+  animation: rise-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dialog {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  outline: none;
+}
+
+.dialog .btn-row {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.popover {
+  z-index: 50;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pop);
+  box-shadow: var(--shadow-overlay);
+  outline: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.disclosure-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.disclosure-trigger .chevron {
+  transition: rotate 150ms;
+}
+
+.react-aria-Disclosure[data-expanded] .chevron {
+  rotate: 90deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment-indicator,
+  .modal[data-entering],
+  .modal-overlay[data-entering] {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ---------- Layar masuk dan daftar ---------- */
+
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100%;
+}
+
+.auth-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px 48px 48px;
+  border-right: 1px solid var(--hero-border);
+  background: var(--hero-bg);
+  color: var(--hero-text);
+}
+
+.auth-side .brand {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--hero-text);
+}
+
+.auth-side .brand-mark {
+  color: var(--hero-text);
+}
+
+.auth-side h1 {
+  max-width: 520px;
+  color: var(--hero-text);
+  font-size: 2.25rem;
+}
+
+.auth-side p {
+  color: var(--hero-muted);
+}
+
+.auth-points {
+  display: grid;
+  gap: 0;
+  max-width: 520px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: poin;
+}
+
+.auth-points li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+  color: var(--hero-text);
+  counter-increment: poin;
+}
+
+.auth-points li::before {
+  content: counter(poin, decimal-leading-zero);
+  color: var(--hero-muted);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.auth-main {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 48px 40px;
+}
+
+.auth-form {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-form h2 {
+  margin-bottom: 6px;
+  font-size: 1.75rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.auth-body {
+  margin-top: 24px;
+}
+
+.auth-body .btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.server {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.server-field {
+  margin-top: 8px;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.input-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.theme-corner {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+}
+
+.splash {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--text-2);
+}

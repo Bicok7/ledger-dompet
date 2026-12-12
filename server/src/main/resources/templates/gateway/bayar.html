@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bayar tagihan · Gateway Simulasi</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/gateway.css">
+</head>
+<body>
+<header class="gw-bar">
+  <span class="gw-logo" aria-hidden="true">GS</span>
+  <span>Gateway Simulasi</span>
+</header>
+
+<main>
+  <p class="gw-note" role="note">
+    <strong>Halaman simulasi payment gateway.</strong>
+    Tidak ada uang sungguhan yang berpindah. Halaman ini meniru gateway pihak ketiga yang mengabari aplikasi dompet lewat webhook.
+  </p>
+
+  <section class="gw-card" aria-labelledby="tagihan">
+    <h1 id="tagihan">Tagihan untuk Ledger Dompet</h1>
+    <p class="gw-amount" th:text="${amount}">Rp 200.000</p>
+    <p class="gw-ref" th:text="${charge.orderId}">TOPUP-...</p>
+
+    <th:block th:if="${charge.status == 'pending'}">
+      <form th:action="@{/gateway-simulasi/bayar/{id}(id=${charge.orderId})}" method="post">
+        <fieldset>
+          <legend>Skenario setelah membayar</legend>
+          <label class="gw-choice">
+            <input type="radio" name="aksi" value="bayar" checked>
+            <span><strong>Normal</strong> Notifikasi terkirim sekali ke aplikasi.</span>
+          </label>
+          <label class="gw-choice">
+            <input type="radio" name="aksi" value="bayar-webhook-hilang">
+            <span><strong>Notifikasi hilang</strong> Uang diterima gateway, tapi aplikasi tidak pernah diberi tahu.</span>
+          </label>
+          <label class="gw-choice">
+            <input type="radio" name="aksi" value="bayar-webhook-dobel">
+            <span><strong>Notifikasi dobel</strong> Notifikasi yang sama terkirim dua kali bersamaan.</span>
+          </label>
+        </fieldset>
+        <button class="gw-btn" type="submit" th:text="'Bayar ' + ${amount}">Bayar</button>
+      </form>
+      <form th:action="@{/gateway-simulasi/bayar/{id}(id=${charge.orderId})}" method="post">
+        <input type="hidden" name="aksi" value="batal">
+        <button class="gw-btn gw-btn-quiet" type="submit">Batalkan pembayaran</button>
+      </form>
+    </th:block>
+
+    <div th:unless="${charge.status == 'pending'}" class="gw-result" role="status">
+      <p th:if="${charge.status == 'settlement'}"><strong>Pembayaran diterima.</strong></p>
+      <p th:unless="${charge.status == 'settlement'}"><strong>Tagihan dibatalkan.</strong></p>
+      <p>Halaman ini boleh ditutup. Kembali ke aplikasi Ledger Dompet untuk melihat status top up.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

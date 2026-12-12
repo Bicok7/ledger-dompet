@@ -1,0 +1,29 @@
+[package]
+name = "ledger-dompet"
+version = "0.2.0"
+description = "Aplikasi desktop Ledger Dompet"
+authors = ["Peds"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.92"
+
+[lib]
+# Nama berbeda dari binary supaya tidak bentrok saat build di Windows.
+name = "ledger_dompet_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Token sesi disimpan di penyimpanan kredensial sistem operasi, bukan di file atau localStorage.
+keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

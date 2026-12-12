@@ -1,0 +1,19 @@
+# Server (Maven)
+server/target/
+server/.mvn/wrapper/maven-wrapper.jar
+
+# Aplikasi desktop
+desktop/node_modules/
+desktop/dist/
+desktop/dist-e2e/
+desktop/test-results/
+desktop/playwright-report/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+
+# Editor
+.idea/
+.vscode/
+*.iml
+
+*.log
